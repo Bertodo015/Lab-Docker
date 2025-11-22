@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Loja IFMS</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 2rem; background-color: #f4f4f9; }
+        .card { background: white; padding: 1rem; margin: 1rem 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        button { background: #28a745; color: white; border: none; padding: 10px 20px; cursor: pointer; font-size: 16px; border-radius: 5px;}
+        button:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <h1>📦 Lista de Produtos</h1>
+    <button onclick="carregarProdutos()">Buscar Produtos na API</button>
+    <div id="lista"></div>
+
+    <script>
+        async function carregarProdutos() {
+            const divLista = document.getElementById('lista');
+            divLista.innerHTML = '<p>Carregando...</p>';
+            
+            try {
+                // O navegador (Host) acessa a porta exposta do Backend
+                const response = await fetch('http://localhost:3000/produtos');
+                const produtos = await response.json();
+                
+                divLista.innerHTML = produtos.map(p => `
+                    <div class="card">
+                        <h3>${p.nome}</h3>
+                        <p>R$ ${p.preco.toFixed(2)}</p>
+                    </div>
+                `).join('');
+            } catch (erro) {
+                console.error(erro);
+                divLista.innerHTML = '<p style="color:red">Erro ao comunicar com a API. O backend está online?</p>';
+            }
+        }
+    </script>
+</body>
+</html>

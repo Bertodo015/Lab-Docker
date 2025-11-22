@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # --- Serviço 1: API ---
+  api-backend:
+    build: ./backend        # Onde está o Dockerfile?
+    container_name: ifms-backend
+    ports:
+      - "3000:3000"         # Host:Container
+    networks:
+      - ifms-network
+
+  # --- Serviço 2: Web Server ---
+  web-frontend:
+    build: ./frontend
+    container_name: ifms-frontend
+    ports:
+      - "8080:80"           # Acessaremos via localhost:8080
+    depends_on:
+      - api-backend         # Garante ordem de início (mas não espera o boot completo)
+    networks:
+      - ifms-network
+
+# Cria uma rede privada para eles conversarem
+networks:
+  ifms-network: 
+    driver: bridge
